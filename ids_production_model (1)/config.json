@@ -1,0 +1,84 @@
+{
+  "shared_k": 20,
+  "selected_features": [
+    "Dst Port",
+    "TotLen Fwd Pkts",
+    "Subflow Fwd Byts",
+    "Fwd Pkt Len Max",
+    "Fwd Pkt Len Mean",
+    "TotLen Bwd Pkts",
+    "Bwd Pkt Len Mean",
+    "Subflow Bwd Byts",
+    "Fwd Seg Size Avg",
+    "Bwd Pkt Len Max",
+    "Bwd Seg Size Avg",
+    "Fwd Header Len",
+    "Fwd Pkt Len Std",
+    "Bwd Pkt Len Std",
+    "Pkt Len Max",
+    "Pkt Len Std",
+    "Pkt Len Var",
+    "Init Fwd Win Byts",
+    "Init Bwd Win Byts",
+    "Pkt Len Mean"
+  ],
+  "anomaly_detector": "Autoencoder",
+  "thresholds": {
+    "Isolation Forest": 0.6428605911892872,
+    "Autoencoder": 0.008928853087127209,
+    "Ensemble": 0.98045625
+  },
+  "target_fpr": 0.01,
+  "supervised_model": "Random Forest",
+  "supervised_file": "ids_supervised.joblib",
+  "classes": [
+    "Benign",
+    "Bot",
+    "Brute Force -Web",
+    "Brute Force -XSS",
+    "DDOS attack-HOIC",
+    "DDOS attack-LOIC-UDP",
+    "DDoS attacks-LOIC-HTTP",
+    "DoS attacks-GoldenEye",
+    "DoS attacks-Hulk",
+    "DoS attacks-SlowHTTPTest",
+    "DoS attacks-Slowloris",
+    "FTP-BruteForce",
+    "Infilteration",
+    "SQL Injection",
+    "SSH-Bruteforce"
+  ],
+  "benign_id": 0,
+  "selected_by": {
+    "anomaly": "validation F1",
+    "supervised": "validation macro_F1"
+  },
+  "anomaly_test_metrics": {
+    "ROC_AUC": 0.8658867194815075,
+    "PR_AUC": 0.6273071034289212,
+    "precision": 0.8275862068965517,
+    "recall": 0.4887640449438202,
+    "F1": 0.614569536423841,
+    "FPR": 0.010875
+  },
+  "supervised_test_metrics": {
+    "accuracy": 0.9803261655222263,
+    "macro_F1": 0.8051555644745393,
+    "weighted_F1": 0.979765776826967,
+    "ROC_AUC": 0.97410116017088,
+    "PR_AUC": 0.9377562759642242,
+    "precision": 0.9018845700824499,
+    "recall": 0.896184456928839,
+    "F1": 0.899025478454855,
+    "FPR": 0.0104125
+  },
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "sklearn": "1.6.1",
+    "tensorflow": "2.21.0",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1"
+  }
+}

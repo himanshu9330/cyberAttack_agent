@@ -1,0 +1,151 @@
+{
+  "data_source": "synthetic:300",
+  "model_version": "bd9778baaa1991b209bd3ddda52f83861bfe2c12f041ae5d28d62c82b036c2c6",
+  "total_rows": 300,
+  "sup_conf": 0.0,
+  "ae_threshold": 0.008928853087127209,
+  "report_threshold": 25.0,
+  "per_class_metrics": {
+    "Benign": {
+      "precision": 0.9353,
+      "recall": 1.0,
+      "f1": 0.9666,
+      "support": 217
+    },
+    "Brute Force -XSS": {
+      "precision": 0.4853,
+      "recall": 1.0,
+      "f1": 0.6535,
+      "support": 33
+    }
+  },
+  "benign_support": 217,
+  "benign_false_positive_rate": 0.654378,
+  "benign_alert_rate_by_severity": {
+    "High": 0.0,
+    "Medium": 0.654378,
+    "None": 0.345622
+  },
+  "zero_day_recall": {
+    "classes": [
+      "novelzeroday"
+    ],
+    "support": 50,
+    "possible_zero_day_flagged": 15,
+    "possible_zero_day_recall": 0.3,
+    "reported_alert_recall": 1.0
+  },
+  "drift_summary": {
+    "psi_threshold": 0.2,
+    "max_psi": 12.4338,
+    "drifted_features": [
+      {
+        "feature": "ae_reconstruction_mse",
+        "psi": 12.4338
+      },
+      {
+        "feature": "Dst Port",
+        "psi": 8.6993
+      },
+      {
+        "feature": "Fwd Header Len",
+        "psi": 7.9254
+      },
+      {
+        "feature": "Pkt Len Max",
+        "psi": 7.7444
+      },
+      {
+        "feature": "Subflow Fwd Byts",
+        "psi": 6.8155
+      },
+      {
+        "feature": "TotLen Fwd Pkts",
+        "psi": 6.6781
+      },
+      {
+        "feature": "Init Fwd Win Byts",
+        "psi": 6.674
+      },
+      {
+        "feature": "Fwd Pkt Len Max",
+        "psi": 6.6344
+      },
+      {
+        "feature": "Pkt Len Std",
+        "psi": 6.6067
+      },
+      {
+        "feature": "Bwd Pkt Len Max",
+        "psi": 6.5949
+      },
+      {
+        "feature": "Subflow Bwd Byts",
+        "psi": 6.5931
+      },
+      {
+        "feature": "TotLen Bwd Pkts",
+        "psi": 6.5798
+      },
+      {
+        "feature": "Init Bwd Win Byts",
+        "psi": 5.6358
+      },
+      {
+        "feature": "Pkt Len Mean",
+        "psi": 5.6044
+      },
+      {
+        "feature": "Bwd Pkt Len Std",
+        "psi": 5.5865
+      },
+      {
+        "feature": "Fwd Pkt Len Mean",
+        "psi": 5.5676
+      },
+      {
+        "feature": "Fwd Pkt Len Std",
+        "psi": 5.5438
+      },
+      {
+        "feature": "Bwd Pkt Len Mean",
+        "psi": 5.5239
+      },
+      {
+        "feature": "Bwd Seg Size Avg",
+        "psi": 5.4985
+      },
+      {
+        "feature": "Fwd Seg Size Avg",
+        "psi": 5.4832
+      },
+      {
+        "feature": "Pkt Len Var",
+        "psi": 5.3927
+      }
+    ],
+    "feature_psi": {
+      "Dst Port": 8.6993,
+      "TotLen Fwd Pkts": 6.6781,
+      "Subflow Fwd Byts": 6.8155,
+      "Fwd Pkt Len Max": 6.6344,
+      "Fwd Pkt Len Mean": 5.5676,
+      "TotLen Bwd Pkts": 6.5798,
+      "Bwd Pkt Len Mean": 5.5239,
+      "Subflow Bwd Byts": 6.5931,
+      "Fwd Seg Size Avg": 5.4832,
+      "Bwd Pkt Len Max": 6.5949,
+      "Bwd Seg Size Avg": 5.4985,
+      "Fwd Header Len": 7.9254,
+      "Fwd Pkt Len Std": 5.5438,
+      "Bwd Pkt Len Std": 5.5865,
+      "Pkt Len Max": 7.7444,
+      "Pkt Len Std": 6.6067,
+      "Pkt Len Var": 5.3927,
+      "Init Fwd Win Byts": 6.674,
+      "Init Bwd Win Byts": 5.6358,
+      "Pkt Len Mean": 5.6044,
+      "ae_reconstruction_mse": 12.4338
+    }
+  }
+}

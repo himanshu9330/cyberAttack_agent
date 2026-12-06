@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAI-X v2 — SOC Hybrid IDS Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">SX</span>
+      <div>
+        <h1>SentinelAI-X v2</h1>
+        <p class="subtitle">Hybrid Random Forest + Autoencoder Intrusion Detection</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="health-pill" class="pill pill-muted" role="status" aria-live="polite">
+        Checking API…
+      </span>
+      <button
+        id="export-pdf-btn"
+        type="button"
+        class="btn btn-secondary"
+        disabled
+        aria-label="Export current scan PDF report"
+      >
+        Export PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="global-error" class="alert-banner hidden" role="alert" aria-live="assertive"></div>
+
+    <!-- Upload & Scan Panel -->
+    <section class="card upload-section" aria-labelledby="upload-heading">
+      <div class="section-header">
+        <h2 id="upload-heading">1. Flow CSV Scan Upload</h2>
+        <span id="active-scan-label" class="muted">No active scan</span>
+      </div>
+
+      <form id="upload-form" class="upload-form" novalidate>
+        <label
+          id="drop-zone"
+          for="csv-file-input"
+          class="drop-zone"
+          tabindex="0"
+          aria-label="Choose or drop a CICIDS CSV file for scanning"
+        >
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" class="sr-only" />
+          <span id="file-label-text">Drop a CICIDS-style <code>.csv</code> file here or click to browse</span>
+        </label>
+        <button id="upload-btn" type="submit" class="btn btn-primary" disabled>
+          Upload &amp; Scan
+        </button>
+      </form>
+
+      <div id="upload-progress-wrap" class="progress-wrap hidden" aria-live="polite">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progressbar">
+          <div id="upload-progress-bar" class="progress-fill"></div>
+        </div>
+        <span id="upload-status-text" class="muted">Uploading…</span>
+      </div>
+
+      <div id="upload-error" class="error-box hidden" role="alert"></div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="sr-only">Scan Summary Metrics</h2>
+      <div class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">Flows Scanned</span>
+          <strong id="kpi-total-flows" class="kpi-value">—</strong>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Attacks &amp; Anomalies Found</span>
+          <strong id="kpi-attacks-found" class="kpi-value">—</strong>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">High Severity Alerts</span>
+          <strong id="kpi-high-severity" class="kpi-value kpi-danger">—</strong>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Possible Zero-Days</span>
+          <strong id="kpi-zero-days" class="kpi-value kpi-warn">—</strong>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Model Version</span>
+          <strong id="kpi-model-version" class="kpi-value kpi-mono">—</strong>
+        </article>
+      </div>
+    </section>
+
+    <!-- Real Model Evaluation Metrics from /api/health -->
+    <section class="card" aria-labelledby="metrics-heading">
+      <div class="section-header">
+        <h2 id="metrics-heading">Model Baseline &amp; Thresholds (from <code>/api/health</code>)</h2>
+        <span id="model-arch-label" class="muted">—</span>
+      </div>
+      <div id="model-metrics-grid" class="metrics-grid">
+        <p class="empty-state">Waiting for <code>/api/health</code>…</p>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid" aria-label="Scan distributions">
+      <article class="card chart-card">
+        <h2>Class Distribution</h2>
+        <div id="class-chart-empty" class="empty-state">
+          No scan data yet. Upload a CSV to inspect attack class counts.
+        </div>
+        <div class="chart-canvas-wrap hidden" id="class-chart-wrap">
+          <canvas id="class-chart" aria-label="Attack class distribution chart"></canvas>
+        </div>
+      </article>
+
+      <article class="card chart-card">
+        <h2>Severity Distribution</h2>
+        <div id="severity-chart-empty" class="empty-state">
+          No scan data yet. Upload a CSV to inspect severity counts.
+        </div>
+        <div class="chart-canvas-wrap hidden" id="severity-chart-wrap">
+          <canvas id="severity-chart" aria-label="Alert severity distribution chart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Alerts Table -->
+    <section class="card" aria-labelledby="alerts-heading">
+      <div class="section-header">
+        <h2 id="alerts-heading">2. Prioritized Alerts</h2>
+        <div class="filters-bar">
+          <label class="filter-field">
+            <span>Severity</span>
+            <select id="filter-severity" aria-label="Filter alerts by severity">
+              <option value="">All</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="None">None</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Class</span>
+            <select id="filter-class" aria-label="Filter alerts by attack class">
+              <option value="">All</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Verdict</span>
+            <select id="filter-verdict" aria-label="Filter alerts by verdict">
+              <option value="">All</option>
+              <option value="KNOWN_ATTACK">KNOWN_ATTACK</option>
+              <option value="SUSPICIOUS_ANOMALY">SUSPICIOUS_ANOMALY</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Sort</span>
+            <select id="sort-alerts" aria-label="Sort visible alerts">
+              <option value="risk_desc">Risk Score ↓</option>
+              <option value="risk_asc">Risk Score ↑</option>
+              <option value="conf_desc">RF Confidence ↓</option>
+              <option value="anom_desc">Anomaly Ratio ↓</option>
+              <option value="row_asc">Row Index ↑</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="alerts-empty" class="empty-state">
+        No alerts loaded. Upload a CSV file above to inspect scored threats.
+      </div>
+
+      <div id="alerts-table-wrap" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Row</th>
+              <th scope="col">Flow / Source IP</th>
+              <th scope="col">Verdict</th>
+              <th scope="col">Attack Class</th>
+              <th scope="col">Risk</th>
+              <th scope="col">Severity</th>
+              <th scope="col">RF Conf</th>
+              <th scope="col">AE Ratio</th>
+              <th scope="col">MITRE</th>
+              <th scope="col">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="pagination-bar" class="pagination-bar hidden">
+        <span id="pagination-info" class="muted"></span>
+        <div class="pagination-btns">
+          <button id="prev-page-btn" type="button" class="btn btn-secondary" disabled>Previous</button>
+          <button id="next-page-btn" type="button" class="btn btn-secondary" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live SSE Stream Panel -->
+    <section class="card" aria-labelledby="stream-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="stream-heading">3. Live Alert Stream (SSE)</h2>
+          <p class="muted">Replays scored scan alerts in batches (capped at 100 DOM rows).</p>
+        </div>
+        <div class="stream-controls">
+          <span id="stream-status-pill" class="pill pill-muted" role="status" aria-live="polite">IDLE</span>
+          <button id="stream-start-btn" type="button" class="btn btn-primary" disabled>Start Stream</button>
+          <button id="stream-pause-btn" type="button" class="btn btn-secondary" disabled>Pause</button>
+          <button id="stream-clear-btn" type="button" class="btn btn-secondary" disabled>Clear</button>
+        </div>
+      </div>
+      <div id="stream-empty" class="empty-state">
+        Upload a scan first, then click <strong>Start Stream</strong> to replay alerts via SSE.
+      </div>
+      <ul id="stream-list" class="stream-list hidden" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <!-- Alert Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside
+    id="alert-drawer"
+    class="drawer hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title">Alert Detail</h2>
+        <p id="drawer-subtitle" class="muted">—</p>
+      </div>
+      <button id="close-drawer-btn" type="button" class="btn btn-secondary" aria-label="Close alert detail drawer">
+        Close
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <section class="drawer-block">
+        <h3>Risk Breakdown</h3>
+        <dl id="drawer-risk-grid" class="kv-grid"></dl>
+      </section>
+
+      <section class="drawer-block">
+        <h3>MITRE ATT&amp;CK Mapping</h3>
+        <div id="drawer-mitre-box" class="mitre-box">—</div>
+      </section>
+
+      <section class="drawer-block">
+        <h3>Feature Explanation &amp; Waterfall</h3>
+        <div id="drawer-explain-status" class="muted">Loading explanation…</div>
+        <ul id="drawer-shap-list" class="shap-list"></ul>
+        <img
+          id="drawer-waterfall-img"
+          class="waterfall-img hidden"
+          alt="Feature attribution waterfall chart for selected alert"
+        />
+      </section>
+
+      <section class="drawer-block">
+        <h3>Analyst Feedback</h3>
+        <label for="feedback-note" class="filter-field">
+          <span>Analyst Note (optional)</span>
+          <textarea id="feedback-note" rows="2" placeholder="Observation or triage context…"></textarea>
+        </label>
+        <div class="feedback-actions">
+          <button id="fb-tp-btn" type="button" class="btn btn-tp">Mark True Positive (TP)</button>
+          <button id="fb-fp-btn" type="button" class="btn btn-fp">Mark False Positive (FP)</button>
+        </div>
+        <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </aside>
+</body>
+</html>

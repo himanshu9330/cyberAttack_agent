@@ -1,0 +1,13 @@
+{
+  "MODEL_DIR": "ids_production_model (1)",
+  "SUP_CONF": 0.0,
+  "RF_LOW_CONF_FLAG": 0.5,
+  "PINNED_SHA256": {},
+  "CHUNK_SIZE": 50000,
+  "AE_BATCH_SIZE": 4096,
+  "DB_URL": "sqlite:///./sentinelai.db",
+  "TOPK_SHAP": 5,
+  "TOPK_EXPLAIN_FLOWS": 20,
+  "SHAP_TIMEOUT_SECONDS": 10.0,
+  "REPORT_THRESHOLD": 25.0
+}
